@@ -2,7 +2,12 @@
    FitTrack API Client, Auth Helpers, Formatting & Toast Utility
    ===================================================================== */
 
-const API_BASE = window.FITTRACK_API_BASE || "http://localhost:8080/api";
+// For deployment: replace null with your live backend URL (e.g. "https://fittrack-api.onrender.com/api")
+const DEPLOYED_API_URL = null;
+const isLocalHost = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
+const API_BASE = window.FITTRACK_API_BASE
+    || DEPLOYED_API_URL
+    || (isLocalHost ? "http://localhost:8080/api" : `${window.location.origin}/api`);
 
 const FitTrackAuth = {
     getToken() { return localStorage.getItem("fittrack_token"); },
