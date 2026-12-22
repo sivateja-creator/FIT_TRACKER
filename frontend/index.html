@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack – PowerFit Fitness Center Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="landing-nav">
+        <a href="index.html" class="brand">
+            <span class="brand-mark">FT</span>
+            <span>FitTrack <small style="color:#6ee7b7;font-weight:600;font-size:0.78rem">PowerFit</small></span>
+        </a>
+        <nav class="landing-links">
+            <a href="#modules">Modules</a>
+            <a href="#plans">Plans</a>
+            <a href="#roles">Roles</a>
+            <a href="login.html" class="btn btn-primary btn-sm">Launch App →</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div>
+            <span class="hero-tag">PowerFit Fitness Center Platform</span>
+            <h1>Manage Every Rep, Member &amp; Rupee with <span>FitTrack</span></h1>
+            <p>
+                A centralized Java Full Stack gym management platform built with Spring Boot, MySQL, Hibernate,
+                and Spring Data JPA. Replace spreadsheets with automated expiry tracking, attendance audit logs,
+                partial payment ledgers, trainer assignments, and workout scheduling.
+            </p>
+            <div class="hero-actions">
+                <a href="login.html" class="btn btn-primary">Sign In to FitTrack</a>
+                <a href="#plans" class="btn btn-outline" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2)">View Membership Plans</a>
+            </div>
+        </div>
+        <div class="hero-panel">
+            <div class="hero-stat">
+                <strong>300+</strong>
+                <span>Registered Members Capacity</span>
+            </div>
+            <div class="hero-stat">
+                <strong>8</strong>
+                <span>Certified Trainers</span>
+            </div>
+            <div class="hero-stat">
+                <strong>5</strong>
+                <span>Flexible Plans</span>
+            </div>
+            <div class="hero-stat">
+                <strong>100%</strong>
+                <span>Dynamic MySQL Reports</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="modules">
+        <div class="section-header">
+            <h2>Complete Gym Operations in One System</h2>
+            <p>Engineered for real-world fitness centers with layered REST architecture and role-based access control.</p>
+        </div>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">👥</div>
+                <h3>Member &amp; BMI Management</h3>
+                <p>Full CRUD with unique email validation, emergency contacts, live BMI calculation, and soft deactivation preserving history.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💳</div>
+                <h3>Automated Memberships</h3>
+                <p>Auto-calculates expiry dates using inclusive policy, syncs expired plans automatically, and renews without losing history.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🕒</div>
+                <h3>Attendance &amp; Audit Trail</h3>
+                <p>Blocks check-ins without active memberships, prevents double check-ins, and records full audit logs for receptionist corrections.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">₹</div>
+                <h3>Partial Payments &amp; Ledger</h3>
+                <p>Tracks partial payments, remaining balances, printable receipts, and immutable refund records for complete financial integrity.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏋️</div>
+                <h3>Trainer Reassignment</h3>
+                <p>Assign primary coaches to members and reassign an entire roster in one click when a trainer goes inactive or leaves.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔥</div>
+                <h3>Workouts &amp; Analytics</h3>
+                <p>Build multi-exercise workout routines with sets, reps, and rest timers, plus 7 live CSV-exportable management reports.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="plans" style="padding-top:10px">
+        <div class="section-header">
+            <h2>PowerFit Membership Plans</h2>
+            <p>Loaded dynamically from the FitTrack Spring Boot REST API.</p>
+        </div>
+        <div id="plans-grid" class="plan-grid">
+            <div class="empty-state" style="grid-column:1/-1">Loading membership plans...</div>
+        </div>
+    </section>
+
+    <section class="section" id="roles" style="padding-top:10px">
+        <div class="section-header">
+            <h2>Built for Four User Roles</h2>
+            <p>Every user sees the exact tools they need, secured by JWT and Spring Security.</p>
+        </div>
+        <div class="feature-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+            <div class="feature-card">
+                <span class="badge badge-success mb-2">Admin</span>
+                <h3>Gym Owner</h3>
+                <p>Full control over plans, trainers, revenue analytics, refunds, and gym reports.</p>
+            </div>
+            <div class="feature-card">
+                <span class="badge badge-info mb-2">Receptionist</span>
+                <h3>Front Desk</h3>
+                <p>Registers members, processes check-ins, corrects attendance logs, and records payments.</p>
+            </div>
+            <div class="feature-card">
+                <span class="badge badge-purple mb-2">Trainer</span>
+                <h3>Fitness Coach</h3>
+                <p>Views assigned members and builds tailored multi-exercise workout schedules.</p>
+            </div>
+            <div class="feature-card">
+                <span class="badge badge-warning mb-2">Member</span>
+                <h3>Gym Member</h3>
+                <p>Checks active plan expiry, payment receipts, attendance count, and workout plans.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="landing-footer">
+        <strong>FitTrack</strong> – PowerFit Fitness Center Management System &nbsp;|&nbsp; Spring Boot · Hibernate · Spring Data JPA · MySQL · HTML5/CSS3/JS
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script>
+        (async function loadPublicPlans() {
+            const grid = document.getElementById("plans-grid");
+            try {
+                const plans = await fetch(`${API_BASE}/membership-plans?activeOnly=true`).then(r => r.json());
+                if (!Array.isArray(plans) || !plans.length) {
+                    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">No active plans found yet. Sign in as Admin to create plans.</div>`;
+                    return;
+                }
+                grid.innerHTML = plans.map(p => `
+                    <div class="plan-card ${p.name === 'Yearly' || p.name === 'Premium' ? 'featured' : ''}">
+                        <span class="badge ${p.name === 'Premium' ? 'badge-purple' : 'badge-success'}" style="align-self:flex-start">${escapeHtml(p.name)}</span>
+                        <div class="plan-price">${formatINR(p.price)}</div>
+                        <div class="plan-duration">${p.durationDays} Days Duration</div>
+                        <div class="plan-desc">${escapeHtml(p.description || "Full PowerFit access")}</div>
+                        <a href="login.html" class="btn ${p.name === 'Premium' ? 'btn-primary' : 'btn-outline'} btn-block btn-sm">Get Started</a>
+                    </div>
+                `).join("");
+            } catch (e) {
+                grid.innerHTML = `<div class="callout warn" style="grid-column:1/-1">Start the Spring Boot backend at <code>http://localhost:8080</code> to load live membership plans.</div>`;
+            }
+        })();
+    </script>
+</body>
+</html>

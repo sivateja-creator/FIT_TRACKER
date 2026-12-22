@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In – FitTrack PowerFit</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-hero">
+            <div>
+                <a href="index.html" class="brand" style="color:#fff">
+                    <span class="brand-mark">FT</span>
+                    <span>FitTrack <small style="color:#6ee7b7;font-weight:600;font-size:0.78rem">PowerFit</small></span>
+                </a>
+                <h1>PowerFit Fitness Center<br>Control Hub</h1>
+                <p>Sign in with your assigned role credentials, or click any demo role below to pre-fill and explore the full system.</p>
+
+                <div class="role-demo-list">
+                    <button type="button" class="role-demo-btn" onclick="fillDemo('admin@powerfit.in','admin123')">
+                        <strong>Admin / Gym Owner</strong>
+                        <span>admin@powerfit.in / admin123</span>
+                    </button>
+                    <button type="button" class="role-demo-btn" onclick="fillDemo('reception@powerfit.in','reception123')">
+                        <strong>Receptionist</strong>
+                        <span>reception@powerfit.in / reception123</span>
+                    </button>
+                    <button type="button" class="role-demo-btn" onclick="fillDemo('arjun@powerfit.in','trainer123')">
+                        <strong>Trainer (Arjun)</strong>
+                        <span>arjun@powerfit.in / trainer123</span>
+                    </button>
+                    <button type="button" class="role-demo-btn" onclick="fillDemo('rahul@powerfit.in','member123')">
+                        <strong>Member (Rahul)</strong>
+                        <span>rahul@powerfit.in / member123</span>
+                    </button>
+                </div>
+            </div>
+            <div style="font-size:0.8rem;color:#94a3b8">
+                Backend REST API: <code style="color:#6ee7b7">http://localhost:8080/api</code> &nbsp;·&nbsp; JWT Secured
+            </div>
+        </div>
+
+        <div class="auth-panel">
+            <div class="auth-card">
+                <h2 style="font-size:1.65rem;margin-bottom:6px">Welcome to FitTrack</h2>
+                <p class="text-muted mb-3" style="font-size:0.9rem">Authenticate to access your PowerFit workspace.</p>
+
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+                    <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Member Sign Up</button>
+                </div>
+
+                <div id="auth-error" class="callout warn hidden"></div>
+
+                <form id="login-form">
+                    <div class="form-group mb-2">
+                        <label for="login-email">Email Address</label>
+                        <input id="login-email" type="email" class="form-control" placeholder="admin@powerfit.in" required>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="login-password">Password</label>
+                        <input id="login-password" type="password" class="form-control" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" id="login-btn">Sign In</button>
+                </form>
+
+                <form id="register-form" class="hidden">
+                    <div class="form-group mb-2">
+                        <label for="reg-name">Full Name</label>
+                        <input id="reg-name" type="text" class="form-control" placeholder="Your full name" required>
+                    </div>
+                    <div class="form-group mb-2">
+                        <label for="reg-email">Email Address</label>
+                        <input id="reg-email" type="email" class="form-control" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-grid mb-2">
+                        <div class="form-group">
+                            <label for="reg-phone">Mobile Number</label>
+                            <input id="reg-phone" type="text" class="form-control" placeholder="9845012345" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-gender">Gender</label>
+                            <select id="reg-gender" class="form-control">
+                                <option value="MALE">Male</option>
+                                <option value="FEMALE">Female</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="reg-password">Password (min 6 chars)</label>
+                        <input id="reg-password" type="password" class="form-control" minlength="6" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" id="reg-btn">Create Member Account</button>
+                </form>
+
+                <p class="text-muted mt-3" style="font-size:0.84rem;text-align:center">
+                    <a href="index.html" style="color:var(--primary-dark);font-weight:600">← Back to PowerFit Home</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        function fillDemo(email, password) {
+            switchAuthTab("login");
+            document.getElementById("login-email").value = email;
+            document.getElementById("login-password").value = password;
+        }
+
+        function switchAuthTab(mode) {
+            const isLogin = mode === "login";
+            document.getElementById("tab-login").classList.toggle("active", isLogin);
+            document.getElementById("tab-register").classList.toggle("active", !isLogin);
+            document.getElementById("login-form").classList.toggle("hidden", !isLogin);
+            document.getElementById("register-form").classList.toggle("hidden", isLogin);
+            document.getElementById("auth-error").classList.add("hidden");
+        }
+
+        function showError(msg) {
+            const el = document.getElementById("auth-error");
+            el.textContent = msg;
+            el.classList.remove("hidden");
+        }
+
+        document.getElementById("login-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById("login-btn");
+            btn.disabled = true;
+            btn.textContent = "Signing in...";
+            document.getElementById("auth-error").classList.add("hidden");
+            try {
+                const res = await apiFetch("/auth/login", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        email: document.getElementById("login-email").value.trim(),
+                        password: document.getElementById("login-password").value
+                    })
+                });
+                FitTrackAuth.saveSession(res);
+                window.location.href = "dashboard.html";
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Sign In";
+            }
+        });
+
+        document.getElementById("register-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById("reg-btn");
+            btn.disabled = true;
+            btn.textContent = "Creating account...";
+            document.getElementById("auth-error").classList.add("hidden");
+            try {
+                const res = await apiFetch("/auth/register", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        fullName: document.getElementById("reg-name").value.trim(),
+                        email: document.getElementById("reg-email").value.trim(),
+                        phone: document.getElementById("reg-phone").value.trim(),
+                        gender: document.getElementById("reg-gender").value,
+                        password: document.getElementById("reg-password").value
+                    })
+                });
+                FitTrackAuth.saveSession(res);
+                window.location.href = "dashboard.html";
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Create Member Account";
+            }
+        });
+    </script>
+</body>
+</html>

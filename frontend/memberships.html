@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memberships &amp; Plans – FitTrack PowerFit</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar"></aside>
+        <div class="main-area">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+                    <div>
+                        <div class="page-title" id="page-title">Memberships &amp; Plans</div>
+                        <div class="page-subtitle" id="page-subtitle">Subscriptions, auto-expiry calculation, renewals &amp; pricing</div>
+                    </div>
+                </div>
+                <div class="topbar-actions" id="topbar-actions"></div>
+            </header>
+
+            <main class="content">
+                <div class="tabs">
+                    <button class="tab-btn active" id="tab-subs" onclick="switchTab('subs')">Member Subscriptions</button>
+                    <button class="tab-btn" id="tab-plans" onclick="switchTab('plans')">Membership Plans</button>
+                </div>
+
+                <!-- Subscriptions Panel -->
+                <div class="panel" id="panel-subs">
+                    <div class="panel-body">
+                        <div class="toolbar">
+                            <div class="toolbar-left">
+                                <select id="sub-status-filter" class="form-control" style="max-width:180px" onchange="loadMemberships()">
+                                    <option value="">All Statuses</option>
+                                    <option value="ACTIVE">Active</option>
+                                    <option value="EXPIRED">Expired</option>
+                                    <option value="CANCELLED">Cancelled</option>
+                                </select>
+                                <button class="btn btn-outline btn-sm" onclick="syncExpired()">↻ Sync Expired Plans</button>
+                            </div>
+                            <span class="text-muted" id="sub-count" style="font-size:0.84rem;font-weight:600"></span>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Member</th>
+                                        <th>Plan</th>
+                                        <th>Start → Expiry</th>
+                                        <th>Days Left</th>
+                                        <th>Price / Paid / Balance</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="subs-tbody">
+                                    <tr><td colspan="8" class="empty-state">Loading subscriptions...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plans Panel -->
+                <div class="panel hidden" id="panel-plans">
+                    <div class="panel-body">
+                        <div class="plan-grid" id="plans-cards"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Assign/Renew Subscription Modal -->
+    <div class="modal-backdrop" id="sub-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="sub-modal-title">Create Membership</h3>
+                <button class="modal-close" onclick="closeModal('sub-modal')">×</button>
+            </div>
+            <form id="sub-form">
+                <div class="modal-body">
+                    <input type="hidden" id="sub-mode" value="create">
+                    <input type="hidden" id="sub-renew-member-id">
+                    <div class="form-group mb-2" id="sub-member-group">
+                        <label>Member *</label>
+                        <select id="sub-member" class="form-control" required></select>
+                    </div>
+                    <div class="form-grid mb-2">
+                        <div class="form-group">
+                            <label>Membership Plan *</label>
+                            <select id="sub-plan" class="form-control" required onchange="previewExpiry()"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Start Date *</label>
+                            <input id="sub-start" type="date" class="form-control" required onchange="previewExpiry()">
+                        </div>
+                    </div>
+                    <div class="callout green" id="expiry-preview">Select a plan and start date to calculate expiry automatically.</div>
+                    <div class="form-grid mb-2">
+                        <div class="form-group">
+                            <label>Initial Payment (₹) — supports partial</label>
+                            <input id="sub-payment" type="number" step="0.01" min="0" class="form-control" placeholder="0 or full price">
+                        </div>
+                        <div class="form-group">
+                            <label>Payment Method</label>
+                            <select id="sub-method" class="form-control">
+                                <option value="UPI">UPI</option>
+                                <option value="CASH">Cash</option>
+                                <option value="DEBIT_CARD">Debit Card</option>
+                                <option value="CREDIT_CARD">Credit Card</option>
+                                <option value="BANK_TRANSFER">Bank Transfer</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Transaction Ref (optional)</label>
+                            <input id="sub-ref" class="form-control" placeholder="UPI-123456">
+                        </div>
+                        <div class="form-group">
+                            <label>Notes</label>
+                            <input id="sub-notes" class="form-control" placeholder="Optional note">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('sub-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="sub-save-btn">Save Membership</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Plan CRUD Modal -->
+    <div class="modal-backdrop" id="plan-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="plan-modal-title">Add Membership Plan</h3>
+                <button class="modal-close" onclick="closeModal('plan-modal')">×</button>
+            </div>
+            <form id="plan-form">
+                <div class="modal-body">
+                    <input type="hidden" id="p-id">
+                    <div class="form-grid mb-2">
+                        <div class="form-group">
+                            <label>Plan Name *</label>
+                            <input id="p-name" class="form-control" placeholder="e.g., Gold Quarterly" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Duration (Days) *</label>
+                            <input id="p-days" type="number" min="1" class="form-control" placeholder="30" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Price (₹) *</label>
+                            <input id="p-price" type="number" min="1" step="0.01" class="form-control" placeholder="1000" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Active Status</label>
+                            <select id="p-active" class="form-control">
+                                <option value="true">Active (Offered)</option>
+                                <option value="false">Inactive (Hidden)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="p-desc" class="form-control" placeholder="Benefits included in this plan..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('plan-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Plan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/memberships.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Maven
+backend/target/
+*.class
+*.jar
+*.war
+
+# Logs & temp
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# Environment overrides
+*.env
+application-local.properties

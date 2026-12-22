@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports &amp; Analytics – FitTrack PowerFit</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar"></aside>
+        <div class="main-area">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+                    <div>
+                        <div class="page-title" id="page-title">Reports &amp; Analytics</div>
+                        <div class="page-subtitle" id="page-subtitle">Dynamic operational, attendance &amp; revenue reports</div>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn btn-outline btn-sm" onclick="exportCurrentCSV()">Export CSV</button>
+                    <button class="btn btn-primary btn-sm" onclick="window.print()">Print Report</button>
+                </div>
+            </header>
+
+            <main class="content">
+                <div class="tabs" id="report-tabs">
+                    <button class="tab-btn active" data-report="daily-attendance" onclick="selectReport('daily-attendance')">Daily Attendance</button>
+                    <button class="tab-btn" data-report="monthly-attendance" onclick="selectReport('monthly-attendance')">Monthly Attendance</button>
+                    <button class="tab-btn" data-report="monthly-revenue" id="tab-rev" onclick="selectReport('monthly-revenue')">Monthly Revenue</button>
+                    <button class="tab-btn" data-report="active-members" onclick="selectReport('active-members')">Active Members</button>
+                    <button class="tab-btn" data-report="expired-memberships" onclick="selectReport('expired-memberships')">Expired Memberships</button>
+                    <button class="tab-btn" data-report="trainer-wise" onclick="selectReport('trainer-wise')">Trainer-Wise Roster</button>
+                    <button class="tab-btn" data-report="pending-payments" onclick="selectReport('pending-payments')">Pending Payments</button>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-body">
+                        <div class="toolbar" id="report-controls"></div>
+                        <div id="report-summary" class="mb-3"></div>
+                        <div class="table-wrap" id="report-table-wrap">
+                            <div class="empty-state">Select a report above to load live data.</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/reports.js"></script>
+</body>
+</html>
